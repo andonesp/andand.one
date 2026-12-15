@@ -126,6 +126,7 @@ img{display:block;max-width:100%;height:auto}
 .pl-ctl button{background:var(--card2);color:var(--ink);border:0;border-radius:9px;min-width:40px;height:40px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
 .pl-ctl button:hover{background:#2a2a2f}
 .pl-xy{font-variant-numeric:tabular-nums;color:var(--gray);font-size:14px;min-width:84px}
+.yt iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
 .facts{font-size:15px;border-top:1px solid #222226;padding-top:12px;margin-top:18px!important}
 .facts b{color:var(--ink);font-weight:500}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -383,11 +384,12 @@ footer .sig{color:var(--gray)}
     <article class="story" id="jaunt">
       <h2>The first wave of cinematic VR</h2>
       <p class="meta">Jaunt XR · 2014–2016 · Associate Producer</p>
-      <div class="shots">
-        <figure class="w"><img src="assets/jaunt-mets.jpg" width="1600" height="1200" alt="A Jaunt 360 camera on a tripod at home plate in Citi Field" loading="lazy"><figcaption>Citi Field.</figcaption></figure>
+      <div class="shots thumbs">
+        <figure class="w hero"><div class="yt" data-yt="-cBTBJyJLIY"><a class="play" href="https://www.youtube.com/watch?v=-cBTBJyJLIY"><img src="assets/jaunt-reef.jpg" width="478" height="246" alt="A submersible gliding over a coral reef beside a viewer in a VR headset" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover"><span class="pbtn">Watch in 360° ↗</span></a></div><figcaption>David Attenborough’s Great Barrier Reef Dive, a 360° film. Drag, or move your phone, to look around.</figcaption></figure>
+        <figure><img src="assets/jaunt-mets.jpg" width="1600" height="1200" alt="A Jaunt 360 camera on a tripod at home plate in Citi Field" loading="lazy"><figcaption>Citi Field.</figcaption></figure>
         <figure><img src="assets/jaunt-qantas.jpg" width="1334" height="750" alt="A Jaunt 360 camera on a runway as a Qantas jet takes off" loading="lazy"><figcaption>A runway shoot.</figcaption></figure>
         <figure><img src="assets/jaunt-monument.jpg" width="1600" height="1067" alt="A row of 360 cameras on the path to the Washington Monument" loading="lazy"><figcaption>Washington, D.C.</figcaption></figure>
-        <figure class="w"><img src="assets/jaunt-stage.jpg" width="1600" height="1200" alt="A 360 camera beside a performer on stage, facing a packed crowd" loading="lazy"><figcaption>On stage, facing the crowd.</figcaption></figure>
+        <figure><img src="assets/jaunt-stage.jpg" width="1600" height="1200" alt="A 360 camera beside a performer on stage, facing a packed crowd" loading="lazy"><figcaption>On stage, facing the crowd.</figcaption></figure>
       </div>
       <p>Early mover in cinematic VR. Intern to full-time in three weeks. Produced 360° work with Paul McCartney, David Attenborough, and The North Face.</p>
       <div class="links"><a href="https://www.paulmccartney.com/news/experience-paul-live-in-concert-like-never-before">McCartney VR</a><a href="https://www.nhm.ac.uk/press-office/press-releases/dive-the-great-barrier-reef-with-sir-david-attenborough.html">Great Barrier Reef Dive</a></div>
@@ -453,6 +455,12 @@ footer .sig{color:var(--gray)}
     try{await navigator.clipboard.writeText('andonespeseth@gmail.com');say('Email copied to clipboard')}
     catch(e){say('andonespeseth@gmail.com')}
   }));
+  document.querySelectorAll('.yt[data-yt]').forEach(el=>{
+    if(!/(^|\.)andand\.one$|github\.io$/.test(location.hostname))return;
+    const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+el.dataset.yt+'?rel=0&playsinline=1';
+    f.title=el.closest('figure').querySelector('figcaption').textContent;f.loading='lazy';
+    f.allow='accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;
+    el.replaceChildren(f)});
   const lb=document.getElementById('lb'),lbi=lb.querySelector('img'),lbc=lb.querySelector('p');
   document.querySelectorAll('.shots.thumbs figure:not(:first-child):not(.hero) img').forEach(im=>{
     im.tabIndex=0;im.setAttribute('role','button');
