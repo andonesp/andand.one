@@ -117,17 +117,15 @@ img{display:block;max-width:100%;height:auto}
 .place canvas.grab{cursor:grabbing}
 .pl-live{position:absolute;left:12px;top:12px;background:rgba(11,11,13,.82);color:#fff;border-radius:99px;padding:5px 11px 5px 24px;font-size:13px;pointer-events:none}
 .pl-live:before{content:'';position:absolute;left:11px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#ff4500;animation:plb 1.4s infinite}
-.pl-live.off:before{background:#898d90;animation:none}
 @keyframes plb{50%{opacity:.3}}
 .pl-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-top:10px}
-.pl-pal{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px;flex:1 1 420px;max-width:560px}
-.pl-pal button{aspect-ratio:1;min-height:22px;border:0;border-radius:4px;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.pl-pal{display:flex;flex-wrap:wrap;gap:6px}
+.pl-pal button{width:40px;height:40px;border:0;border-radius:8px;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .pl-pal button[aria-checked=true]{outline:2px solid var(--ink);outline-offset:2px}
 .pl-ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pl-ctl button{background:var(--card2);color:var(--ink);border:0;border-radius:9px;min-width:40px;height:40px;padding:0 12px;font:inherit;font-size:14px;cursor:pointer}
 .pl-ctl button:hover{background:#2a2a2f}
 .pl-xy{font-variant-numeric:tabular-nums;color:var(--gray);font-size:14px;min-width:84px}
-@media (max-width:760px){.pl-pal{flex-basis:100%;max-width:none}}
 .facts{font-size:15px;border-top:1px solid #222226;padding-top:12px;margin-top:18px!important}
 .facts b{color:var(--ink);font-weight:500}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -248,7 +246,7 @@ footer .sig{color:var(--gray)}
       <p class="meta">Reddit · 2023 · Senior Creative Lead, Production</p>
       <div class="shots">
         <figure class="w place" id="place">
-          <div class="pl-wrap"><canvas id="plCanvas" role="img" aria-label="A playable 1000 by 500 pixel canvas in the r/Place palette. Pick a color, then click a pixel to place it."></canvas><span class="pl-live" id="plLive">Live</span></div>
+          <div class="pl-wrap"><canvas id="plCanvas" role="img" aria-label="A playable 1000 by 500 pixel canvas in Reddit’s brand colors. Pick a color, then click a pixel to place it."></canvas><span class="pl-live">Live</span></div>
           <div class="pl-bar">
             <div class="pl-pal" id="plPal" role="radiogroup" aria-label="Pixel color"></div>
             <div class="pl-ctl">
@@ -256,7 +254,6 @@ footer .sig{color:var(--gray)}
               <button type="button" id="plOut" aria-label="Zoom out">−</button>
               <button type="button" id="plIn" aria-label="Zoom in">+</button>
               <button type="button" id="plFit">Fit</button>
-              <button type="button" id="plPause" aria-pressed="false">Pause players</button>
             </div>
           </div>
           <figcaption>Play it: pick a color, click to place a pixel. Drag to move; pinch or Ctrl/⌘ + scroll to zoom. The other players are simulated. <span id="plMine"></span></figcaption>
@@ -478,7 +475,9 @@ footer .sig{color:var(--gray)}
   const cv=document.getElementById('plCanvas');
   if(cv){
   const W=1000,H=500;
-  const PAL=['6D001A','BE0039','FF4500','FFA800','FFD635','FFF8B8','00A368','00CC78','7EED56','00756F','009EAA','00CCC0','2450A4','3690EA','51E9F4','493AC1','6A5CFF','94B3FF','811E9F','B44AC0','E4ABFF','DE107F','FF3881','FF99AA','6D482F','9C6926','FFB470','000000','515252','898D90','D4D7D9','FFFFFF'];
+  const NAMES=['Orangered','Pink','Mint','Yellow','Lime','White','Black'];
+  const PAL=['FF4500','FF5FC2','00E2B7','FFBF0B','AEEF0F','FFFFFF','000000'];
+  const N=PAL.length;
   const RGB=PAL.map(h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)));
   const K=Object.fromEntries(PAL.map((h,i)=>[h,i]));
   let seed=20230720;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -499,11 +498,11 @@ footer .sig{color:var(--gray)}
   const CAT=['b.......b','bb.....bb','bbbbbbbbb','bbebbbebb','bbbbnbbbb','.bbwbwbb.','..bbbbb..'];
   const DOG=['..........dd...','.........dbbb..','.........bbebn.','d........bbbbb.','.bbbbbbbbbbb...','.bbbbbbbbbbb...','.bbbbbbbbbbb...','.b.b.....b.b...','.b.b.....b.b...'];
   const sprite=(rows,x,y,sc,pal)=>{const t=[];rows.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch!=='.')for(let a=0;a<sc;a++)for(let d=0;d<sc;d++)t.push([x+i*sc+d,y+j*sc+a,pal[ch]])}));return t};
-  const furs=[['9C6926','6D482F'],['000000','515252'],['FFB470','9C6926'],['898D90','515252'],['FFA800','9C6926'],['FFFFFF','898D90']];
-  const catPal=()=>{const f=pick(furs);return{b:K[f[0]],e:K[pick(['00A368','3690EA','FFD635','000000'])],n:K.FF99AA,w:K.FFFFFF}};
-  const dogPal=()=>{const f=pick(furs);return{b:K[f[0]],d:K[f[1]],e:K['000000'],n:K['000000']}};
+  const furs=[['FF4500','000000'],['000000','FFFFFF'],['FFFFFF','000000'],['FFBF0B','FF4500'],['FF5FC2','000000'],['00E2B7','000000'],['AEEF0F','000000']];
+  const catPal=()=>{const f=pick(furs);return{b:K[f[0]],e:K[f[1]],n:K[f[0]==='FF5FC2'?'FFFFFF':'FF5FC2'],w:K[f[0]==='FFFFFF'?'000000':'FFFFFF']}};
+  const dogPal=()=>{const f=pick(furs);return{b:K[f[0]],d:K[f[1]],e:K[f[1]],n:K[f[1]]}};
   const WORDS=['COOL!','FUN!','AWESOME!'];
-  const contrast=()=>{const pairs=[['FFFFFF','FF4500'],['000000','FFD635'],['FFFFFF','2450A4'],['FFD635','000000'],['000000','FFFFFF'],['FFFFFF','811E9F'],['FFFFFF','00A368'],['000000','51E9F4'],['FFFFFF','DE107F']];return pick(pairs).map(h=>K[h])};
+  const contrast=()=>{const pairs=[['FFFFFF','FF4500'],['000000','FFBF0B'],['000000','00E2B7'],['FFBF0B','000000'],['000000','FFFFFF'],['000000','FF5FC2'],['000000','AEEF0F'],['FF4500','000000'],['FFFFFF','000000']];return pick(pairs).map(h=>K[h])};
   const makeArt=kind=>{
     kind=kind||pick(['word','word','word','dog','cat']);
     if(kind==='word'){const s=pick(WORDS),sc=pick([2,3,3,4,5]),w=s.length*4*sc+sc,h=7*sc,[c,bg]=contrast();
@@ -513,19 +512,19 @@ footer .sig{color:var(--gray)}
 
   // starting canvas: territories, a rainbow river, signs, and finished art
   for(let y=0;y<H;){const bh=Math.min(H-y,ri(50,140));
-    for(let x=0;x<W;){const w=Math.min(W-x,pick([40,56,64,80,96,120,150]));const cs=[ri(0,31),ri(0,31),ri(0,31)],k=ri(0,6);
+    for(let x=0;x<W;){const w=Math.min(W-x,pick([40,56,64,80,96,120,150]));const cs=[ri(0,N-1),ri(0,N-1),ri(0,N-1)],k=ri(0,6);
       for(let j=y;j<y+bh;j++)for(let i=x;i<x+w;i++){const a=i-x,b=j-y;let c=cs[0];
         if(k===1)c=cs[Math.floor(b/Math.max(1,bh/3))%3];else if(k===2)c=cs[Math.floor(a/6)%2];else if(k===3)c=cs[(Math.floor(a/4)+Math.floor(b/4))%2];
         else if(k===4)c=(a+b)%10<3?cs[1]:cs[0];else if(k===5)c=(a%6<2&&b%6<2)?cs[1]:cs[0];else if(k===6)c=K.FFFFFF;set(i,j,c)}
       x+=w}
     y+=bh}
-  const rain=['BE0039','FF4500','FFA800','FFD635','00A368','3690EA','493AC1','811E9F'].map(h=>K[h]);
+  const rain=['FF4500','FF5FC2','FFBF0B','AEEF0F','00E2B7','FFFFFF','000000','FF4500'].map(h=>K[h]);
   for(let x=0;x<W;x++){const y0=Math.round(250+120*Math.sin(x/90)+20*Math.sin(x/23));rain.forEach((c,k)=>{for(let t=0;t<2;t++)set(x,y0+k*2+t,c)})}
-  for(const [s,c,bg,sc] of [['R/PLACE','FFFFFF','FF4500',4],['HELLO NYC','000000','FFF8B8',2],['MODS <3','FFFFFF','2450A4',2],['GG','FFD635','000000',4],['WE WERE HERE','FFFFFF','00756F',2]])
+  for(const [s,c,bg,sc] of [['R/PLACE','FFFFFF','FF4500',4],['HELLO NYC','000000','FFBF0B',2],['MODS <3','000000','00E2B7',2],['GG','AEEF0F','000000',4],['WE WERE HERE','000000','FF5FC2',2]])
     for(const p of word(s,ri(0,W-s.length*4*sc-sc),ri(0,H-7*sc),K[c],sc,K[bg]))set(...p);
   for(let n=0;n<9;n++)for(const p of makeArt(['word','dog','cat'][n%3]))set(...p);
   for(const [cx,cy,r] of [[0,H,70],[W,0,55],[620,H,35]])for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot(x-cx,y-cy);if(d<r+rnd()*14)set(x,y,K['000000'])}
-  for(let n=0;n<9000;n++)set(ri(0,W-1),ri(0,H-1),ri(0,31));
+  for(let n=0;n<9000;n++)set(ri(0,W-1),ri(0,H-1),ri(0,N-1));
   seed=Date.now()|0;
 
   // simulated players
@@ -533,20 +532,20 @@ footer .sig{color:var(--gray)}
   const startProject=()=>{const t=makeArt();
     t.forEach(p=>p[3]=p[1]*1.2+p[0]*.25+rnd()*40);t.sort((a,b)=>a[3]-b[3]);
     projects.push({t,i:0,rate:ri(25,80),acc:0,until:0})};
-  const walkers=Array.from({length:7},()=>({x:ri(0,W-1),y:ri(0,H-1),c:ri(0,31)}));
-  let running=!matchMedia('(prefers-reduced-motion: reduce)').matches,visible=false,last=0,noiseAcc=0;
+  const walkers=Array.from({length:7},()=>({x:ri(0,W-1),y:ri(0,H-1),c:ri(0,N-1)}));
+  const calm=matchMedia('(prefers-reduced-motion: reduce)').matches?.25:1;let visible=false,last=0,noiseAcc=0;
   const step=dt=>{
-    if(projects.length<5&&rnd()<dt*.6)startProject();
+    dt*=calm;if(projects.length<5&&rnd()<dt*.6)startProject();
     for(let k=projects.length-1;k>=0;k--){const p=projects[k];
       if(p.i<p.t.length){p.acc+=p.rate*dt;while(p.acc>=1&&p.i<p.t.length){p.acc--;const q=p.t[p.i++];
-          if(rnd()<.03)set(q[0]+ri(-2,2),q[1]+ri(-2,2),ri(0,31));else set(q[0],q[1],q[2])}
+          if(rnd()<.03)set(q[0]+ri(-2,2),q[1]+ri(-2,2),ri(0,N-1));else set(q[0],q[1],q[2])}
         if(p.i>=p.t.length)p.until=performance.now()+ri(15000,40000)}
       else{for(let n=0;n<3;n++){const q=pick(p.t);if(grid[q[1]*W+q[0]]!==q[2]&&rnd()<.5)set(q[0],q[1],q[2])}
         if(performance.now()>p.until)projects.splice(k,1)}}
     noiseAcc+=60*dt;
     while(noiseAcc>=1){noiseAcc--;
-      if(rnd()<.55)set(ri(0,W-1),ri(0,H-1),ri(0,31));
-      else{const w=pick(walkers);w.x=Math.max(0,Math.min(W-1,w.x+ri(-3,3)));w.y=Math.max(0,Math.min(H-1,w.y+ri(-3,3)));if(rnd()<.05)w.c=ri(0,31);if(rnd()<.01){w.x=ri(0,W-1);w.y=ri(0,H-1)}set(w.x,w.y,w.c)}}};
+      if(rnd()<.55)set(ri(0,W-1),ri(0,H-1),ri(0,N-1));
+      else{const w=pick(walkers);w.x=Math.max(0,Math.min(W-1,w.x+ri(-3,3)));w.y=Math.max(0,Math.min(H-1,w.y+ri(-3,3)));if(rnd()<.05)w.c=ri(0,N-1);if(rnd()<.01){w.x=ri(0,W-1);w.y=ri(0,H-1)}set(w.x,w.y,w.c)}}};
 
   // view: fit, zoom, pan
   const ctx=cv.getContext('2d');let dpr=1,vw=0,vh=0,s=1,fit=1,ox=0,oy=0,hover=null,mine=0,color=K.FF4500;
@@ -587,15 +586,12 @@ footer .sig{color:var(--gray)}
   document.getElementById('plFit').onclick=()=>{s=fit;clamp();draw()};
 
   const pal=document.getElementById('plPal');
-  pal.innerHTML=PAL.map((h,i)=>`<button type="button" role="radio" aria-checked="${i===color}" aria-label="Color #${h}" data-c="${i}" style="background:#${h}"></button>`).join('');
+  pal.innerHTML=PAL.map((h,i)=>`<button type="button" role="radio" aria-checked="${i===color}" aria-label="${NAMES[i]}" data-c="${i}" style="background:#${h}"></button>`).join('');
   pal.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;color=+b.dataset.c;pal.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b))});
 
-  const live=document.getElementById('plLive'),pb=document.getElementById('plPause');
-  const setRun=v=>{running=v;pb.textContent=v?'Pause players':'Resume players';pb.setAttribute('aria-pressed',!v);live.textContent=v?'Live':'Paused';live.classList.toggle('off',!v)};
-  pb.onclick=()=>setRun(!running);setRun(running);
 
   const loop=t=>{const dt=Math.min(.1,(t-last)/1000||0);last=t;
-    if(visible&&!document.hidden){if(running)step(dt);if(dirty)draw()}
+    if(visible&&!document.hidden){step(dt);if(dirty)draw()}
     requestAnimationFrame(loop)};
   new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)size()}).observe(cv);
   const ro=new ResizeObserver(size);ro.observe(cv);
