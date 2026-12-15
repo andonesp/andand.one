@@ -3,7 +3,11 @@
 <head>
 <!-- Google tag (GTM-P26B4JD5): loads only on andand.one -->
 <script>
-window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',region:['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','CH','GB']});
+gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+try{var c=localStorage.getItem('ae-consent');if(c)gtag('consent','update',{analytics_storage:c});}catch(e){}
+gtag('js',new Date());
 if(/(^|\.)andand\.one$/.test(location.hostname)){var g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtm.js?id=GTM-P26B4JD5';document.head.appendChild(g);}
 </script>
 <meta charset="utf-8">
@@ -132,6 +136,12 @@ img{display:block;max-width:100%;height:auto}
 .pl-ctl button:hover{background:#2a2a2f}
 .pl-xy{font-variant-numeric:tabular-nums;color:var(--gray);font-size:14px;min-width:84px}
 .yt iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:14px;background:#000}
+.consent{position:fixed;left:16px;bottom:16px;z-index:50;max-width:380px;background:var(--card);color:var(--ink);border:1px solid #26262b;border-radius:14px;padding:16px;font-size:14px;line-height:1.45;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+.consent p{margin:0 0 12px;color:var(--gray)}
+.consent div{display:flex;gap:8px}
+.consent button{flex:1;height:40px;border:0;border-radius:9px;font:inherit;cursor:pointer;background:var(--card2);color:var(--ink)}
+.consent button.ok{background:var(--ink);color:var(--bg)}
+@media (max-width:600px){.consent{left:12px;right:12px;bottom:12px;max-width:none}}
 .facts{font-size:15px;border-top:1px solid #222226;padding-top:12px;margin-top:18px!important}
 .facts b{color:var(--ink);font-weight:500}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -619,6 +629,16 @@ footer .sig{color:var(--gray)}
   const ro=new ResizeObserver(size);ro.observe(cv);
   size();requestAnimationFrame(loop);
   }
+}
+</script>
+<div class="consent" id="consent" role="dialog" aria-label="Analytics consent" hidden><p>This site uses Google Analytics cookies to see how visitors use it. No ads, no selling data.</p><div><button type="button" data-c="denied">Decline</button><button type="button" class="ok" data-c="granted">Accept</button></div></div>
+<script>
+{
+  const b=document.getElementById('consent');
+  let seen=null;try{seen=localStorage.getItem('ae-consent')}catch(e){}
+  if(/(^|\.)andand\.one$/.test(location.hostname)&&!seen)b.hidden=false;
+  b.addEventListener('click',e=>{const v=e.target.closest('button')?.dataset.c;if(!v)return;
+    gtag('consent','update',{analytics_storage:v});try{localStorage.setItem('ae-consent',v)}catch(err){}b.hidden=true});
 }
 </script>
 </body>
